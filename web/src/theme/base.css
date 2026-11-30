@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './fonts.css';
+
+@theme inline {
+  --font-display: var(--display);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-border: var(--border);
+  --color-grid: var(--grid);
+  --color-lime: var(--lime);
+  --color-lime-dim: var(--lime-dim);
+  --color-lime-fill: var(--lime-fill);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-red: var(--red);
+  --color-err: var(--err);
+  --color-amber: var(--amber);
+  --color-cyan: var(--cyan);
+  --color-pink: var(--pink);
+  --color-track: var(--track);
+  --color-grey: var(--grey);
+}
+
+@layer base {
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--lime); color: var(--bg); }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 6px; }
+  button { cursor: pointer; }
+  input, select, textarea { font: inherit; color: inherit; }
+}
+
+@layer components {
+  /* Eyebrow: mono, uppercase, wide tracking, lime, with the 26×2 dash (site.css:42-43). */
+  .eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--lime); display: inline-flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--lime); }
+  .eyebrow-muted { color: var(--muted); }
+  .eyebrow-muted::before { background: var(--faint); }
+  /* Labels inside cards: grey caps (K Label.tsx). */
+  .caps { font: 500 11px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  /* Numbers: always the mono face (Oswald/DM Sans have no tabular figures). */
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .title { font: 600 clamp(26px, 3vw, 34px)/1.05 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; }
+  .card-glass { background: var(--glass-card); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 18px; }
+  .card-hover { transition: border-color .25s, transform .25s, box-shadow .25s; }
+  .card-hover:hover { border-color: var(--lime-dim); transform: translateY(-3px); box-shadow: 0 0 46px rgba(200, 245, 66, .12); }
+  /* Cut-corner badge (site.css:44-45). */
+  .badge-cut { display: inline-block; font: 700 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bg);
+    background: var(--lime); padding: 6px 9px 5px; clip-path: polygon(0 0, 100% 0, 100% 62%, 88% 100%, 0 100%); }
+  .glass { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .field { width: 100%; padding: 12px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    transition: border-color .2s, box-shadow .2s; }
+  .field:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px rgba(200, 245, 66, .15); }
+  .field-label { display: grid; gap: 8px; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .hairline { border-color: var(--border); }
+  .scroll-x { overflow-x: auto; scrollbar-width: none; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* A progress bar that cannot tell how far: a segment sliding across (still with reduced motion). */
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.progress-unknown { width: 40%; animation: slide 1.4s cubic-bezier(.45, .05, .55, .95) infinite; }
+
+/* Staggered reveal for cards (off with reduced motion, above). */
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.reveal { animation: reveal .5s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* Maps: the cached OpenStreetMap tiles in the dark theme (inverted, desaturated), the
+ * attribution kept legible, numbered course marks. */
+.goarmin-map { background: var(--bg2); border-radius: 12px; }
+/* A light style is turned dark; a dark one (Jawg Matrix, …) stays as it is drawn. */
+.goarmin-map:not(.goarmin-map-dark) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.35); }
+.goarmin-map .leaflet-container, .goarmin-map.leaflet-container { background: var(--bg2); font-family: var(--sans); }
+.goarmin-map .leaflet-control-attribution { background: rgba(10, 13, 16, .72); color: var(--muted); font-size: 10px; }
+.goarmin-map .leaflet-control-attribution a { color: var(--text); }
+.goarmin-map .leaflet-bar a { background: var(--panel); color: var(--text); border-color: var(--border); }
+.goarmin-map .leaflet-bar a:hover { background: var(--panel2); color: var(--lime); }
+/* Leaflet's own stylesheet loads later (with the map's chunk): these win by specificity. */
+.goarmin-map .leaflet-tooltip.goarmin-mark { background: transparent; border: 0; box-shadow: none; color: var(--cyan); font: 600 10px/1 var(--mono); padding: 0; }
+.goarmin-map .leaflet-tooltip.goarmin-mark::before { display: none; }
+/* The route editor: the line, the draggable points (start hollow, finish filled) and the marks. */
+.goarmin-map path.goarmin-route-line { stroke: var(--lime); }
+.goarmin-map .goarmin-handle { background: var(--bg); border: 2px solid var(--lime); border-radius: 50%; }
+.goarmin-map .goarmin-handle-start { border-color: var(--grey); }
+.goarmin-map .goarmin-handle-end { background: var(--lime); border-color: var(--bg); }
+.goarmin-map .goarmin-route-mark { background: var(--bg); border: 2px solid var(--cyan); border-radius: 50%; color: var(--cyan); font: 600 10px/16px var(--mono); text-align: center; }
+.goarmin-map.goarmin-map-draw.leaflet-grab, .goarmin-map.goarmin-map-mark.leaflet-grab { cursor: crosshair; }
+.goarmin-map .leaflet-popup-content-wrapper, .goarmin-map .leaflet-popup-tip { background: var(--panel); color: var(--text); }
